@@ -15,6 +15,7 @@ A project adopts what suits it. **The user decides every conflict, one at a time
 
 - Start a branch such as `chore/harness`. Nothing is merged until the user says so.
 - Copy only the files that fit from `checks/`. Merge them into settings the project already has; do not replace those.
+- Where a project has rules of its own, keep them as errors and add the harness's as warnings. Leave out shared code that has its own repository.
 - Use the project's own package manager, and versions that suit what it already runs.
 - Add a `lint` script if there is none. Everything warns and nothing blocks.
 - Commit this alone, before fixing anything.
@@ -35,6 +36,9 @@ For each group, most telling first, show the example and offer:
 | **Change the harness** | The rule is wrong, or not as general as it seemed |
 
 Recommend one and wait. Then make that one change, run the project's own tests, and commit it alone.
+
+- **When a change should not be visible, prove it.** Build before and after, and compare the styles. File names hold a hash that changes, so leave those out.
+- **Read what an automatic fix did** before keeping it. Sorting properties can move one below others that it then overrides.
 
 ## 5. Record
 
