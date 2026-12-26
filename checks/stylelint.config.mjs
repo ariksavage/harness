@@ -2,7 +2,7 @@
 // Needs: stylelint, stylelint-config-standard-scss.
 
 /** The styles of single components. The shared styles, where colors and sizes get their names, must not match. */
-const componentFiles = ["**/*.module.scss"]; // Angular: ["**/*.component.scss"]
+const componentFiles = ["**/*.module.scss"]; // Angular: ["**/*.component.scss", "**/*.page.scss"]
 
 /** How class names are written. camelCase suits CSS modules, whose names are read from JavaScript. Set to null to keep the standard kebab-case. */
 const classNames = { pattern: "^[a-z][a-zA-Z0-9]*$", message: "Class names are camelCase." };
