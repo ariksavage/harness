@@ -1,0 +1,43 @@
+// Copy to the project's root, then set the two values below.
+// Needs: stylelint, stylelint-config-standard-scss.
+
+/** The styles of single components. The shared styles, where colors and sizes get their names, must not match. */
+const componentFiles = ["**/*.module.scss"]; // Angular: ["**/*.component.scss"]
+
+/** How class names are written. */
+const classNames = { pattern: "^[a-z][a-zA-Z0-9]*$", message: "Class names are camelCase." };
+
+// Uppercase hex colors are easier to read. The standard rules check their length but not their case.
+const lowercaseHex = "/#(?=[0-9a-fA-F]*[a-f])[0-9a-fA-F]{3,8}\\b/";
+const uppercaseColors = { "/./": [lowercaseHex] };
+const valueMessage = (property, value) =>
+  value.includes("#") ? `Write hex colors in uppercase: "${value}"` : `Take the ${property} from a named value, not "${value}"`;
+
+export default {
+  extends: ["stylelint-config-standard-scss"],
+  // Broken rules are reported, not blocked.
+  defaultSeverity: "warning",
+  ignoreFiles: ["**/node_modules/**", "**/dist/**", "**/.next/**"],
+  rules: {
+    "declaration-property-value-disallowed-list": [uppercaseColors, { message: valueMessage }],
+  },
+  overrides: [
+    {
+      files: componentFiles,
+      rules: {
+        "selector-class-pattern": [classNames.pattern, { message: classNames.message }],
+        // What CSS modules and Angular add to CSS.
+        "selector-pseudo-class-no-unknown": [true, { ignorePseudoClasses: ["global", "local", "host", "host-context"] }],
+        "selector-pseudo-element-no-unknown": [true, { ignorePseudoElements: ["ng-deep"] }],
+        "property-no-unknown": [true, { ignoreProperties: ["composes"] }],
+        "color-no-hex": true,
+        "color-named": "never",
+        "function-disallowed-list": ["rgb", "rgba", "hsl", "hsla", "hwb", "lab", "lch", "oklab", "oklch"],
+        "declaration-property-value-disallowed-list": [
+          { ...uppercaseColors, "/^font(-size)?$/": ["/\\d(px|pt|rem|em|%)/"] },
+          { message: valueMessage },
+        ],
+      },
+    },
+  ],
+};
