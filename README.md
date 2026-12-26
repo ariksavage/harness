@@ -11,7 +11,7 @@ The rules I want Claude Code to follow in every project, starter settings for th
 | `rules/design.md` | Design, accessibility and structure |
 | `rules/styles.md` | Loads with style files |
 | `rules/markup.md` | Loads with templates and components |
-| `checks/` | Starter settings to copy into a project: EditorConfig, Stylelint, ESLint |
+| `checks/` | Starter settings to copy into a project: EditorConfig, Stylelint, ESLint (React, Angular) |
 | `APPLYING.md` | How to add the checks to a project and settle conflicts one by one |
 
 ## Using the rules
