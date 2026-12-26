@@ -10,7 +10,11 @@ const classNames = { pattern: "^[a-z][a-zA-Z0-9]*$", message: "Class names are c
 // Uppercase hex colors are easier to read. The standard rules check their length but not their case.
 const lowercaseHex = "/#(?=[0-9a-fA-F]*[a-f])[0-9a-fA-F]{3,8}\\b/";
 const uppercaseColors = { "/./": [lowercaseHex] };
+
+// $color--ivory names a color. Components read what it is used for, such as --color-card.
+const colorName = "/\\$color--/";
 const valueMessage = (property, value) =>
+  value.includes("$color--") ? `Use a variable for what the color is for, not its name: "${value}"` :
   value.includes("#") ? `Write hex colors in uppercase: "${value}"` : `Take the ${property} from a named value, not "${value}"`;
 
 export default {
@@ -20,6 +24,8 @@ export default {
   ignoreFiles: ["**/node_modules/**", "**/dist/**", "**/.next/**"],
   rules: {
     "declaration-property-value-disallowed-list": [uppercaseColors, { message: valueMessage }],
+    // Kebab-case, plus the double dash of a color's name.
+    "scss/dollar-variable-pattern": ["^_?[a-z][a-z0-9]*(--?[a-z0-9]+)*$", { message: "Variable names are kebab-case." }],
   },
   overrides: [
     {
@@ -35,7 +41,7 @@ export default {
         "function-disallowed-list": ["rgb", "rgba", "hsl", "hsla", "hwb", "lab", "lch", "oklab", "oklch"],
         // A size in em is relative to the text around it, so only fixed sizes need a name.
         "declaration-property-value-disallowed-list": [
-          { ...uppercaseColors, "/^font(-size)?$/": ["/\\d(px|pt|rem)\\b/"] },
+          { "/./": [lowercaseHex, colorName], "/^font(-size)?$/": ["/\\d(px|pt|rem)\\b/"] },
           { message: valueMessage },
         ],
       },
