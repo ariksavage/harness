@@ -4,7 +4,7 @@
 /** The styles of single components. The shared styles, where colors and sizes get their names, must not match. */
 const componentFiles = ["**/*.module.scss"]; // Angular: ["**/*.component.scss"]
 
-/** How class names are written. */
+/** How class names are written. camelCase suits CSS modules, whose names are read from JavaScript. Set to null to keep the standard kebab-case. */
 const classNames = { pattern: "^[a-z][a-zA-Z0-9]*$", message: "Class names are camelCase." };
 
 // Uppercase hex colors are easier to read. The standard rules check their length but not their case.
@@ -25,7 +25,7 @@ export default {
     {
       files: componentFiles,
       rules: {
-        "selector-class-pattern": [classNames.pattern, { message: classNames.message }],
+        ...(classNames && { "selector-class-pattern": [classNames.pattern, { message: classNames.message }] }),
         // What CSS modules and Angular add to CSS.
         "selector-pseudo-class-no-unknown": [true, { ignorePseudoClasses: ["global", "local", "host", "host-context"] }],
         "selector-pseudo-element-no-unknown": [true, { ignorePseudoElements: ["ng-deep"] }],
