@@ -18,4 +18,5 @@ paths:
 | Angular | `(click)="save()"` | `(click)="save(); close()"` |
 
 - **Semantic elements first:** a `button` for an action, an `a` for a link, a `label` for every field.
+- **Hide a backdrop from screen readers** (`aria-hidden="true"`). Clicking it is never the only way to close what is in front of it: there is also a button, and Escape.
 - **No inline styles.** A value worked out at run time can be passed as a CSS custom property.
