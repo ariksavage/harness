@@ -33,8 +33,9 @@ export default {
         "color-no-hex": true,
         "color-named": "never",
         "function-disallowed-list": ["rgb", "rgba", "hsl", "hsla", "hwb", "lab", "lch", "oklab", "oklch"],
+        // A size in em is relative to the text around it, so only fixed sizes need a name.
         "declaration-property-value-disallowed-list": [
-          { ...uppercaseColors, "/^font(-size)?$/": ["/\\d(px|pt|rem|em|%)/"] },
+          { ...uppercaseColors, "/^font(-size)?$/": ["/\\d(px|pt|rem)\\b/"] },
           { message: valueMessage },
         ],
       },
