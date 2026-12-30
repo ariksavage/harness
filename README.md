@@ -9,9 +9,10 @@ The rules I want Claude Code to follow in every project, starter settings for th
 |---|---|
 | `rules/working.md` | How we work: plans, small steps, names, git |
 | `rules/design.md` | Design, accessibility and structure |
+| `rules/comments.md` | Docblocks, and the dates in them |
 | `rules/styles.md` | Loads with style files |
 | `rules/markup.md` | Loads with templates and components |
-| `checks/` | Starter settings to copy into a project: EditorConfig, Stylelint, ESLint (React, Angular) |
+| `checks/` | Starter settings to copy into a project: EditorConfig, Stylelint, ESLint (React, Angular), docblock dates |
 | `APPLYING.md` | How to add the checks to a project and settle conflicts one by one |
 
 ## Using the rules
