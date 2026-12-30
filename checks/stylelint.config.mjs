@@ -1,43 +1,80 @@
-// Copy to the project's root, then set the two values below.
-// Needs: stylelint, stylelint-config-standard-scss.
+// Copy to the project's root, then set the values below.
+// Needs: stylelint, stylelint-config-standard-scss, stylelint-value-no-unknown-custom-properties
+// (6.1.1 for Stylelint 16 and 17).
+import { readFileSync } from "node:fs";
 
-/** The styles of single components. The shared styles, where colors and sizes get their names, must not match. */
-const componentFiles = ["**/*.module.scss"]; // Angular: ["**/*.component.scss"]
+/** The styles of single components. */
+const componentFiles = ["**/*.module.scss"]; // Angular: ["**/*.component.scss", "**/*.page.scss"]
 
-/** How class names are written. */
+/** Where colors get their names. Raw colors belong here and nowhere else. */
+const colorFiles = ["**/_colors.scss"];
+
+/** The files that set CSS variables for the whole site, from the project's root. */
+const variableFiles = ["src/styles.scss"];
+
+/** CSS variables set from code, such as in a style attribute. */
+const variablesFromCode = []; // Such as ["--pane-ms"]
+
+/** How class names are written. camelCase suits CSS modules, whose names are read from JavaScript. Set to null to keep the standard kebab-case. */
 const classNames = { pattern: "^[a-z][a-zA-Z0-9]*$", message: "Class names are camelCase." };
 
 // Uppercase hex colors are easier to read. The standard rules check their length but not their case.
 const lowercaseHex = "/#(?=[0-9a-fA-F]*[a-f])[0-9a-fA-F]{3,8}\\b/";
-const uppercaseColors = { "/./": [lowercaseHex] };
+
+// $color--ivory names a color. Components read what it is used for, such as --color-card.
+const colorName = "/\\$color--/";
 const valueMessage = (property, value) =>
+  value.includes("$color--") ? `Use a variable for what the color is for, not its name: "${value}"` :
   value.includes("#") ? `Write hex colors in uppercase: "${value}"` : `Take the ${property} from a named value, not "${value}"`;
+
+// The browser ignores a color whose variable does not exist, and says nothing.
+// The add-on cannot read SCSS files, so this collects the names for it.
+const namesIn = (file) => {
+  const scss = readFileSync(new URL(file, import.meta.url), "utf8");
+  return [...scss.matchAll(/^\s*(--[\w-]+)\s*:/gm)].map(([, name]) => name);
+};
+const siteVariables = [...variableFiles.flatMap(namesIn), ...variablesFromCode].map((name) => [name, "set"]);
 
 export default {
   extends: ["stylelint-config-standard-scss"],
+  plugins: ["stylelint-value-no-unknown-custom-properties"],
   // Broken rules are reported, not blocked.
   defaultSeverity: "warning",
   ignoreFiles: ["**/node_modules/**", "**/dist/**", "**/.next/**"],
   rules: {
-    "declaration-property-value-disallowed-list": [uppercaseColors, { message: valueMessage }],
+    "color-no-hex": true,
+    "color-named": "never",
+    "function-disallowed-list": ["rgb", "rgba", "hsl", "hsla", "hwb", "lab", "lch", "oklab", "oklch"],
+    // A size in em is relative to the text around it, so only fixed sizes need a name.
+    "declaration-property-value-disallowed-list": [
+      { "/./": [lowercaseHex, colorName], "/^font(-size)?$/": ["/\\d(px|pt|rem)\\b/"] },
+      { message: valueMessage },
+    ],
+    "csstools/value-no-unknown-custom-properties": [
+      true,
+      { importFrom: [{ "custom-properties": Object.fromEntries(siteVariables) }] },
+    ],
+    // Kebab-case, plus the double dash of a color's name.
+    "scss/dollar-variable-pattern": ["^_?[a-z][a-z0-9]*(--?[a-z0-9]+)*$", { message: "Variable names are kebab-case." }],
   },
   overrides: [
     {
       files: componentFiles,
       rules: {
-        "selector-class-pattern": [classNames.pattern, { message: classNames.message }],
+        ...(classNames && { "selector-class-pattern": [classNames.pattern, { message: classNames.message }] }),
         // What CSS modules and Angular add to CSS.
         "selector-pseudo-class-no-unknown": [true, { ignorePseudoClasses: ["global", "local", "host", "host-context"] }],
         "selector-pseudo-element-no-unknown": [true, { ignorePseudoElements: ["ng-deep"] }],
         "property-no-unknown": [true, { ignoreProperties: ["composes"] }],
-        "color-no-hex": true,
-        "color-named": "never",
-        "function-disallowed-list": ["rgb", "rgba", "hsl", "hsla", "hwb", "lab", "lch", "oklab", "oklch"],
-        // A size in em is relative to the text around it, so only fixed sizes need a name.
-        "declaration-property-value-disallowed-list": [
-          { ...uppercaseColors, "/^font(-size)?$/": ["/\\d(px|pt|rem)\\b/"] },
-          { message: valueMessage },
-        ],
+      },
+    },
+    {
+      files: colorFiles,
+      rules: {
+        "color-no-hex": null,
+        "color-named": null,
+        "function-disallowed-list": null,
+        "declaration-property-value-disallowed-list": [{ "/./": [lowercaseHex] }, { message: valueMessage }],
       },
     },
   ],
