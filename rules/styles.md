@@ -10,6 +10,7 @@ paths:
 - **Colors have three layers,** all SCSS variables in one shared file: a name for the color, roles, and uses. A use points to a role, so one change reaches everything, or straight to a color for a one-off. The uses then set CSS variables, and those are all a component reads. See the example below.
 - **Prefer `em` to `rem` for font sizes.** Changing the size of one element then scales everything inside it and keeps the proportions. Nested sizes multiply, so set one on the element that holds the text, not on every wrapper around it.
 - **Complex styles go in SCSS partials, mixins and functions.** Keep Tailwind-style helper classes to a minimum.
+- **Properties go in one order:** display, content, position, flex, grid, size, padding, margin, border, background, effects, text, animation. A shorthand comes first and its parts follow in the shorthand's order. Sides run clockwise from the top. The full list is `checks/stylelint-property-order.mjs`.
 - **Hex colors are short and uppercase** (`#FFF`, `#C9A14A`), which is easier to read.
 - **Where a check does not fit,** exempt that one line and give the reason in the same comment. The check stays on everywhere else.
 

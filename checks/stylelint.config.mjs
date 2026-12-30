@@ -1,7 +1,16 @@
-// Copy to the project's root, then set the values below.
-// Needs: stylelint, stylelint-config-standard-scss, stylelint-value-no-unknown-custom-properties
-// (6.1.1 for Stylelint 16 and 17).
+/**
+ * Checks SCSS: named colors and sizes, and the order of properties.
+ *
+ * Copy to the project's root with stylelint-property-order.mjs, then set the values below.
+ * Needs: stylelint, stylelint-config-standard-scss, stylelint-order,
+ * stylelint-value-no-unknown-custom-properties (6.1.1 for Stylelint 16 and 17).
+ *
+ * @author   Arik Savage
+ * @since    2026-12-26
+ * @modified 2026-12-30 by Arik Savage
+ */
 import { readFileSync } from "node:fs";
+import propertyOrder from "./stylelint-property-order.mjs";
 
 /** The styles of single components. */
 const componentFiles = ["**/*.module.scss"]; // Angular: ["**/*.component.scss", "**/*.page.scss"]
@@ -37,11 +46,12 @@ const siteVariables = [...variableFiles.flatMap(namesIn), ...variablesFromCode].
 
 export default {
   extends: ["stylelint-config-standard-scss"],
-  plugins: ["stylelint-value-no-unknown-custom-properties"],
+  plugins: ["stylelint-order", "stylelint-value-no-unknown-custom-properties"],
   // Broken rules are reported, not blocked.
   defaultSeverity: "warning",
   ignoreFiles: ["**/node_modules/**", "**/dist/**", "**/.next/**"],
   rules: {
+    "order/properties-order": propertyOrder,
     "color-no-hex": true,
     "color-named": "never",
     "function-disallowed-list": ["rgb", "rgba", "hsl", "hsla", "hwb", "lab", "lch", "oklab", "oklch"],
