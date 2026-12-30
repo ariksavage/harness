@@ -11,6 +11,10 @@ paths:
 - **Prefer `em` to `rem` for font sizes.** Changing the size of one element then scales everything inside it and keeps the proportions. Nested sizes multiply, so set one on the element that holds the text, not on every wrapper around it.
 - **Complex styles go in SCSS partials, mixins and functions.** Keep Tailwind-style helper classes to a minimum.
 - **Properties go in one order:** display, content, position, flex, grid, size, padding, margin, border, background, effects, text, animation. A shorthand comes first and its parts follow in the shorthand's order. Sides run clockwise from the top. The full list is `checks/stylelint-property-order.mjs`.
+- **Inside a rule:** variables, then mixins, then its own properties, then nested rules. Nest at most four deep.
+- **Select by class:** no ids, and no element with a class (`.card`, not `div.card`).
+- **No `!important`.** Fix the selector it is fighting.
+- **Name what a transition changes,** never `all`. Write `border: 0`, not `none`.
 - **Hex colors are short and uppercase** (`#FFF`, `#C9A14A`), which is easier to read.
 - **Where a check does not fit,** exempt that one line and give the reason in the same comment. The check stays on everywhere else.
 

@@ -32,7 +32,12 @@ const lowercaseHex = "/#(?=[0-9a-fA-F]*[a-f])[0-9a-fA-F]{3,8}\\b/";
 
 // $color--ivory names a color. Components read what it is used for, such as --color-card.
 const colorName = "/\\$color--/";
+// A transition of "all" also animates whatever is added later.
+const unwantedValues = { "/^transition(-property)?$/": ["/\\ball\\b/"], "/^border(-(top|right|bottom|left))?$/": ["none"] };
+
 const valueMessage = (property, value) =>
+  property.startsWith("transition") ? `Name the properties to transition, not "all": "${value}"` :
+  property.startsWith("border") && value === "none" ? `Write "${property}: 0", not "none"` :
   value.includes("$color--") ? `Use a variable for what the color is for, not its name: "${value}"` :
   value.includes("#") ? `Write hex colors in uppercase: "${value}"` : `Take the ${property} from a named value, not "${value}"`;
 
@@ -52,12 +57,27 @@ export default {
   ignoreFiles: ["**/node_modules/**", "**/dist/**", "**/.next/**"],
   rules: {
     "order/properties-order": propertyOrder,
+    // Variables and mixins first, so that a rule's own properties win over a mixin's.
+    "order/order": [
+      { type: "at-rule", name: "extend" },
+      "dollar-variables",
+      "custom-properties",
+      { type: "at-rule", name: "include", hasBlock: false },
+      "declarations",
+      "rules",
+    ],
+    "declaration-no-important": true,
+    "selector-max-id": 0,
+    // div.card is tied to one element. input[type="radio"] is fine.
+    "selector-no-qualifying-type": [true, { ignore: ["attribute"] }],
+    "max-nesting-depth": 4,
+    "at-rule-disallowed-list": ["debug"],
     "color-no-hex": true,
     "color-named": "never",
     "function-disallowed-list": ["rgb", "rgba", "hsl", "hsla", "hwb", "lab", "lch", "oklab", "oklch"],
     // A size in em is relative to the text around it, so only fixed sizes need a name.
     "declaration-property-value-disallowed-list": [
-      { "/./": [lowercaseHex, colorName], "/^font(-size)?$/": ["/\\d(px|pt|rem)\\b/"] },
+      { "/./": [lowercaseHex, colorName], "/^font(-size)?$/": ["/\\d(px|pt|rem)\\b/"], ...unwantedValues },
       { message: valueMessage },
     ],
     "csstools/value-no-unknown-custom-properties": [
